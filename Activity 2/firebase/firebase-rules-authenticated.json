@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "environment": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "control": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

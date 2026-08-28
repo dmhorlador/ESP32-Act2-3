@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Environment Monitor - Pink</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+  <header class="header-card">
+    <div class="header-top">
+      <div>
+        <h1>Smart Environment Monitor</h1>
+        <p class="subtitle">ESP32 + Firebase Realtime Database</p>
+      </div>
+      <button id="logout-btn" class="btn btn-logout">Logout</button>
+    </div>
+    <p id="firebase-status" class="status-badge status-unknown">Firebase Status: Connecting...</p>
+  </header>
+
+  <div class="dashboard-grid">
+
+    <div class="main-column">
+
+      <section class="card">
+        <h2>Latest Reading</h2>
+        <div class="latest-grid">
+          <div class="latest-box">
+            <span class="latest-label">Float</span>
+            <span class="latest-value" id="latest-float">--</span>
+          </div>
+          <div class="latest-box">
+            <span class="latest-label">Integer</span>
+            <span class="latest-value" id="latest-int">--</span>
+          </div>
+          <div class="latest-box">
+            <span class="latest-label">String</span>
+            <span class="latest-value" id="latest-string">--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Previous Readings</h2>
+        <div class="date-picker-row">
+          <label for="date-picker">Select Date</label>
+          <input type="date" id="date-picker">
+        </div>
+        <p id="message-area" class="message"></p>
+        <div class="table-wrapper">
+          <table id="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Float</th>
+                <th>Integer</th>
+                <th>String</th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="side-column">
+      <section class="card">
+        <h2>Collection Interval</h2>
+        <div class="interval-row">
+          <label for="interval-input">Interval</label>
+          <div class="interval-input-group">
+            <input type="number" id="interval-input" value="10" min="1">
+            <span>seconds</span>
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="start-btn" class="btn btn-start">Start Collection</button>
+          <button id="stop-btn" class="btn btn-stop">Stop Collection</button>
+        </div>
+        <p id="collection-status" class="status-badge status-unknown">Collection: Unknown</p>
+      </section>
+    </aside>
+
+  </div>
+
+  <footer>
+    <p>Dashboard Theme: Pink</p>
+  </footer>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

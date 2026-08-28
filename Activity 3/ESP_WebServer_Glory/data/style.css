@@ -1,0 +1,120 @@
+html {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  display: inline-block;
+  text-align: center;
+}
+
+h1 {
+  font-size: 1.8rem;
+  color: #F3E8FF;
+}
+
+p {
+  font-size: 1.4rem;
+}
+
+.topnav {
+  overflow: hidden;
+  background-color: #2E1065;
+}
+
+body {
+  margin: 0;
+  background-color: #F5EEFB;
+}
+
+.content {
+  padding: 5%;
+}
+
+.card-grid {
+  max-width: 800px;
+  margin: 0 auto;
+  display: grid;
+  grid-gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.card {
+  background-color: #FFFFFF;
+  box-shadow: 2px 2px 14px 1px rgba(123,44,191,.35);
+  border-radius: 6px;
+}
+
+.card-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #3C096C;
+}
+
+input[type=submit] {
+  border: none;
+  color: #FEFCFB;
+  background-color: #3C096C;
+  padding: 15px 15px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  width: 100px;
+  margin-right: 10px;
+  border-radius: 4px;
+  transition-duration: 0.4s;
+}
+
+input[type=submit]:hover {
+  background-color: #7B2CBF;
+}
+
+input[type=text], input[type=number], select {
+  width: 50%;
+  padding: 12px 20px;
+  margin: 18px;
+  display: inline-block;
+  border: 1px solid #D5B8F0;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+label {
+  font-size: 1.2rem;
+  color: #7B2CBF;
+}
+
+.value {
+  font-size: 1.2rem;
+  color: #7B2CBF;
+}
+
+.state {
+  font-size: 1.2rem;
+  color: #7B2CBF;
+}
+
+button {
+  border: none;
+  color: #FEFCFB;
+  padding: 15px 32px;
+  text-align: center;
+  font-size: 16px;
+  width: 100px;
+  border-radius: 4px;
+  transition-duration: 0.4s;
+}
+
+.button-on {
+  background-color: #5A189A;
+}
+
+.button-on:hover {
+  background-color: #9D4EDD;
+}
+
+.button-off {
+  background-color: #8C8299;
+}
+
+.button-off:hover {
+  background-color: #4A4458;
+}
+
