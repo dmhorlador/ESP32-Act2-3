@@ -4,6 +4,24 @@
 #include <AsyncTCP.h>
 #include "LittleFS.h"
 
+// ---- Firebase ----
+// Library: "Firebase ESP Client" by Mobizt (search this in Arduino Library Manager)
+#include <Firebase_ESP_Client.h>
+#include "addons/TokenHelper.h"   // provides tokenStatusCallback for debug info
+#include "addons/RTDBHelper.h"    // provides printResult() for debug info
+
+// ============= FILL THESE IN WITH YOUR OWN FIREBASE PROJECT DETAILS =============
+#define API_KEY "YOUR_FIREBASE_WEB_API_KEY"
+#define DATABASE_URL "YOUR_PROJECT-default-rtdb.firebaseio.com"   // no https://, no trailing slash
+#define USER_EMAIL "your_email@example.com"     // a user created in Firebase Auth > Email/Password
+#define USER_PASSWORD "your_password"
+// ==================================================================================
+
+FirebaseData fbdo;
+FirebaseAuth auth;
+FirebaseConfig config;
+bool firebaseSignupOK = false;
+
 // Create AsyncWebServer object on port 80
 AsyncWebServer server(80);
 
@@ -112,6 +130,56 @@ bool initWiFi() {
   return true;
 }
 
+// Connects to Firebase and signs in with email/password.
+// Called only after Wi-Fi (station mode) is confirmed connected.
+void initFirebase() {
+  config.api_key = API_KEY;
+  config.database_url = DATABASE_URL;
+
+  auth.user.email = USER_EMAIL;
+  auth.user.password = USER_PASSWORD;
+
+  config.token_status_callback = tokenStatusCallback; // debug info in Serial Monitor
+
+  Firebase.reconnectNetwork(true);
+  fbdo.setBSSLBufferSize(4096, 1024);
+
+  Firebase.begin(&config, &auth);
+  Firebase.setDoubleDigits(5);
+
+  Serial.println("Connecting to Firebase...");
+  unsigned long fbStart = millis();
+  while (auth.token.uid == "" && millis() - fbStart < 10000) {
+    Serial.print(".");
+    delay(300);
+  }
+
+  if (auth.token.uid != "") {
+    firebaseSignupOK = true;
+    Serial.println("\nFirebase signed in successfully.");
+  } else {
+    Serial.println("\nFirebase sign-in failed or timed out. Continuing without cloud sync.");
+  }
+}
+
+// Pushes the current LED state (and a timestamp) to the Realtime Database.
+// Safe to call even if Firebase isn't connected -- it just skips silently.
+void pushLedStateToFirebase(const String &state) {
+  if (!firebaseSignupOK || !Firebase.ready()) return;
+
+  if (Firebase.RTDB.setString(&fbdo, "/led/state", state)) {
+    Serial.println("Firebase: /led/state -> " + state);
+  } else {
+    Serial.println("Firebase set string failed: " + fbdo.errorReason());
+  }
+
+  if (Firebase.RTDB.setInt(&fbdo, "/led/lastChangedMillis", (int)millis())) {
+    Serial.println("Firebase: /led/lastChangedMillis updated");
+  } else {
+    Serial.println("Firebase set int failed: " + fbdo.errorReason());
+  }
+}
+
 // Replaces placeholder with LED state value
 String processor(const String& var) {
   if(var == "STATE") {
@@ -147,6 +215,12 @@ void setup() {
   Serial.println(gateway);
 
   if(initWiFi()) {
+
+    // Only attempt Firebase once we're actually online in station mode
+    initFirebase();
+    // Push the initial state (LED starts OFF) so the database reflects reality immediately
+    pushLedStateToFirebase("OFF");
+
     // Route for root / web page
     server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
       request->send(LittleFS, "/index.html", "text/html", false, processor);
@@ -156,11 +230,13 @@ void setup() {
     // Route to set GPIO state to HIGH
     server.on("/on", HTTP_GET, [](AsyncWebServerRequest *request) {
       digitalWrite(ledPin, HIGH);
+      pushLedStateToFirebase("ON");
       request->send(LittleFS, "/index.html", "text/html", false, processor);
     });
     // Route to set GPIO state to LOW
     server.on("/off", HTTP_GET, [](AsyncWebServerRequest *request) {
       digitalWrite(ledPin, LOW);
+      pushLedStateToFirebase("OFF");
       request->send(LittleFS, "/index.html", "text/html", false, processor);
     });
     server.begin();
